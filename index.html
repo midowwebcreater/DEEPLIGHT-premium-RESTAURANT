@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Deeplight — Premium Restaurant</title>
+  <meta name="description" content="Premium 3D animated restaurant demo — homepage, menu, gallery, booking" />
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Icon -->
+  <script src="https://kit.fontawesome.com/a2d9b6d6f7.js" crossorigin="anonymous"></script>
+
+  <!-- GSAP & ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+  <!-- Three.js for subtle 3D hero background -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r150/three.min.js"></script>
+
+  <!-- Lottie player for optional animated assets -->
+  <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+
+  <style>
+    :root{
+      --accent:#c0392b; /* deep red */
+      --muted:#6b6b6b;
+      --bg:#0f0f10;
+      --card:#111214;
+      --glass: rgba(255,255,255,0.04);
+      --maxw:1200px;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      color: #f4f4f4;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#050506 0%, #0b0b0c 60%); color:var(--muted); -webkit-font-smoothing:antialiased;}
+    a{color:inherit}
+    header{position:fixed;left:0;right:0;top:0;z-index:50;background:linear-gradient(180deg, rgba(10,10,10,0.6), rgba(10,10,10,0.2));backdrop-filter: blur(6px);padding:14px 24px;display:flex;align-items:center;justify-content:space-between}
+    .logo{display:flex;gap:12px;align-items:center;font-weight:700;color:#fff}
+    .logo .mark{width:44px;height:44px;background:linear-gradient(135deg,var(--accent),#e74c3c);border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display';font-size:18px}
+    nav{display:flex;gap:18px;align-items:center}
+    nav a{color:#ddd;text-decoration:none;font-weight:600}
+    .btn{padding:10px 14px;background:var(--accent);color:#fff;border-radius:8px;text-decoration:none;font-weight:600}
+
+    main{padding-top:84px}
+    .container{max-width:var(--maxw);margin:0 auto;padding:36px}
+
+    /* HERO */
+    .hero{position:relative;height:80vh;min-height:560px;display:grid;align-items:center}
+    #heroCanvas{position:absolute;inset:0;z-index:1}
+    .hero-inner{position:relative;z-index:10;display:grid;grid-template-columns:1fr 420px;gap:32px;align-items:center}
+    .hero-copy h1{font-family:'Playfair Display',serif;font-size:48px;margin:0 0 12px;color:#fff;line-height:1.02}
+    .hero-copy p{margin:0 0 18px;color:var(--muted);max-width:620px}
+    .hero-cta{display:flex;gap:12px}
+
+    /* FEATURE CARDS */
+    .features{display:flex;gap:18px;margin-top:22px}
+    .card{background:var(--glass);padding:18px;border-radius:12px;backdrop-filter:blur(6px);box-shadow:0 6px 20px rgba(0,0,0,0.6);min-width:140px}
+
+    /* SECTIONS */
+    section{padding:72px 0}
+    h2.section-title{font-family:'Playfair Display',serif;color:#fff;margin:0 0 16px;font-size:28px}
+    .grid{display:grid;gap:18px}
+
+    /* MENU */
+    .menu-grid{grid-template-columns:repeat(2,1fr)}
+    .menu-item{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:16px;border-radius:10px;display:flex;gap:14px;align-items:center}
+    .dish-info h4{margin:0;color:#fff}
+    .price{margin-left:auto;color:var(--accent);font-weight:700}
+
+    /* GALLERY */
+    .gallery-grid{grid-template-columns:repeat(3,1fr)}
+    .gallery-grid img{width:100%;height:220px;object-fit:cover;border-radius:10px}
+
+    /* BOOKING */
+    .booking{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));padding:22px;border-radius:12px;max-width:520px}
+    .form-row{display:flex;gap:12px;margin-bottom:12px}
+    .form-row input,.form-row select,textarea{flex:1;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:#fff}
+    .form-row textarea{min-height:120px}
+
+    footer{padding:36px 0;color:var(--muted)}
+
+    /* Responsive */
+    @media (max-width:980px){
+      .hero-inner{grid-template-columns:1fr;gap:18px;padding:24px}
+      .menu-grid{grid-template-columns:1fr}
+      .gallery-grid{grid-template-columns:repeat(2,1fr)}
+    }
+    @media (max-width:600px){
+      header{padding:10px 14px}
+      .hero-copy h1{font-size:32px}
+      .gallery-grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <div class="mark">D</div>
+      <div>
+        <div style="font-size:14px;color:#bbb">Deeplight</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">Fine Dining</div>
+      </div>
+    </div>
+    <nav>
+      <a href="#home">Home</a>
+      <a href="#menu">Menu</a>
+      <a href="#banquet">Banquet</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#catering">Catering</a>
+      <a href="#contact">Contact</a>
+      <a class="btn" href="#booking">Book Table</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="home" class="hero">
+      <canvas id="heroCanvas"></canvas>
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <h1>Welcome to Deeplight — A culinary experience</h1>
+          <p>Elegant flavors, crafted interiors and memorable evenings. Experience a premium dining atmosphere where every detail is made for you.</p>
+          <div class="hero-cta">
+            <a class="btn" href="#booking">Reserve a Table</a>
+            <a href="#menu" style="padding:10px 14px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.06);text-decoration:none;color:#fff">View Menu</a>
+          </div>
+
+          <div class="features" style="margin-top:26px">
+            <div class="card">Open 7 days</div>
+            <div class="card">Private Banquet</div>
+            <div class="card">Catering Available</div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px;align-items:stretch">
+          <!-- small promo card with Lottie -->
+          <div style="background:var(--card);padding:18px;border-radius:12px;backdrop-filter:blur(6px);min-height:220px;display:flex;flex-direction:column;justify-content:center;align-items:center;box-shadow:0 6px 30px rgba(0,0,0,0.6)">
+            <lottie-player src="https://assets2.lottiefiles.com/packages/lf20_touohxv0.json"  background="transparent"  speed="1"  style="width:180px;height:180px;"  loop  autoplay></lottie-player>
+            <div style="color:#fff;font-weight:700;margin-top:8px">Reserve your table</div>
+            <div style="color:var(--muted);font-size:13px;margin-top:6px">Quick & easy booking</div>
+          </div>
+
+          <div style="background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:12px;display:flex;flex-direction:column;gap:8px">
+            <div style="font-weight:700;color:#fff">Today's Special</div>
+            <div style="color:var(--muted);font-size:14px">Chef's tasting menu — 6 courses</div>
+            <div style="margin-top:8px"><a class="btn" href="#menu">See Menu</a></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MENU -->
+    <section id="menu">
+      <div class="container">
+        <h2 class="section-title">Our Menu</h2>
+        <p style="color:var(--muted);margin-bottom:18px">A carefully curated selection of starters, mains and desserts. Prices indicative.</p>
+
+        <div class="grid menu-grid">
+          <div class="menu-item">
+            <img src="https://images.unsplash.com/photo-1604908177522-1d1a7c58b6b5?q=80&w=400&auto=format&fit=crop&ixlib=rb-4.0.3&s=abcdef" alt="dish" style="width:100px;height:70px;object-fit:cover;border-radius:8px">
+            <div class="dish-info">
+              <h4>Truffle Mushroom Risotto</h4>
+              <div style="color:var(--muted);font-size:13px">Creamy risotto with shaved truffle</div>
+            </div>
+            <div class="price">$18</div>
+          </div>
+
+          <div class="menu-item">
+            <img src="https://images.unsplash.com/photo-1541542684-8a5a0a9e0b9f?q=80&w=400&auto=format&fit=crop&ixlib=rb-4.0.3&s=ghijkl" alt="dish" style="width:100px;height:70px;object-fit:cover;border-radius:8px">
+            <div class="dish-info">
+              <h4>Seared Salmon Fillet</h4>
+              <div style="color:var(--muted);font-size:13px">Lemon butter sauce, seasonal veg</div>
+            </div>
+            <div class="price">$22</div>
+          </div>
+
+          <div class="menu-item">
+            <img src="https://images.unsplash.com/photo-1543353071-087092ec3931?q=80&w=400&auto=format&fit=crop&ixlib=rb-4.0.3&s=mnopqr" alt="dish" style="width:100px;height:70px;object-fit:cover;border-radius:8px">
+            <div class="dish-info">
+              <h4>Herb Chicken Supreme</h4>
+              <div style="color:var(--muted);font-size:13px">Pan-roasted with jus</div>
+            </div>
+            <div class="price">$19</div>
+          </div>
+
+          <div class="menu-item">
+            <img src="https://images.unsplash.com/photo-1512058564366-c9e3f02d7b27?q=80&w=400&auto=format&fit=crop&ixlib=rb-4.0.3&s=stuvwx" alt="dish" style="width:100px;height:70px;object-fit:cover;border-radius:8px">
+            <div class="dish-info">
+              <h4>Molten Chocolate Cake</h4>
+              <div style="color:var(--muted);font-size:13px">Warm center & vanilla gelato</div>
+            </div>
+            <div class="price">$9</div>
+          </div>
+        </div>
+
+        <div style="margin-top:18px"><a class="btn" href="#menu-kit">Download Menu Kit (PDF)</a></div>
+      </div>
+    </section>
+
+    <!-- BANQUET -->
+    <section id="banquet">
+      <div class="container">
+        <h2 class="section-title">Banquet & Private Events</h2>
+        <p style="color:var(--muted);margin-bottom:18px">Elegant private dining spaces for weddings, corporate events, and celebrations. Full catering and event planning support.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+          <div style="background:var(--card);padding:18px;border-radius:12px">
+            <h3 style="color:#fff;margin-top:0">Banquet Hall A</h3>
+            <p style="color:var(--muted)">Up to 120 guests • AV ready • Custom menu</p>
+          </div>
+          <div style="background:var(--card);padding:18px;border-radius:12px">
+            <h3 style="color:#fff;margin-top:0">Private Suite</h3>
+            <p style="color:var(--muted)">Up to 30 guests • private entrance • concierge service</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GALLERY -->
+    <section id="gallery">
+      <div class="container">
+        <h2 class="section-title">Gallery</h2>
+        <p style="color:var(--muted);margin-bottom:18px">A selection of our favorite moments and signature dishes.</p>
+        <div class="grid gallery-grid">
+          <img src="https://images.unsplash.com/photo-1516685018646-549d69f1a8d5?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=aaaaaa" alt="g1">
+          <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=bbbbbb" alt="g2">
+          <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=cccccc" alt="g3">
+          <img src="https://images.unsplash.com/photo-1512058564366-c9e3f02d7b27?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=dddddd" alt="g4">
+          <img src="https://images.unsplash.com/photo-1478145046317-39f10e56b5e9?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=eeeeee" alt="g5">
+          <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=ffffff" alt="g6">
+        </div>
+      </div>
+    </section>
+
+    <!-- CATERING -->
+    <section id="catering">
+      <div class="container">
+        <h2 class="section-title">Catering</h2>
+        <p style="color:var(--muted);margin-bottom:18px">We provide full-service catering for events of all sizes — custom menus, staffing, and delivery.</p>
+        <div style="display:flex;gap:18px;flex-wrap:wrap">
+          <div style="background:var(--card);padding:18px;border-radius:12px;min-width:260px">Corporate Catering • Weddings • Private Parties</div>
+          <div style="background:var(--card);padding:18px;border-radius:12px;min-width:260px">Tasting Menus • Portable Kitchen • Full Staffing</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOOKING -->
+    <section id="booking">
+      <div class="container" style="display:grid;grid-template-columns:1fr 380px;gap:24px;align-items:start">
+        <div>
+          <h2 class="section-title">Book a Table</h2>
+          <p style="color:var(--muted);margin-bottom:18px">Reserve your table online — we will confirm by phone or email.</p>
+
+          <!-- Quick booking preview (form will post to your booking handler) -->
+          <form id="bookingForm" class="booking" onsubmit="handleBooking(event)">
+            <div class="form-row">
+              <input type="text" name="name" placeholder="Full name" required>
+            </div>
+            <div class="form-row">
+              <input type="tel" name="phone" placeholder="Phone" required>
+              <input type="email" name="email" placeholder="Email" required>
+            </div>
+            <div class="form-row">
+              <input type="date" name="date" required>
+              <input type="time" name="time" required>
+            </div>
+            <div class="form-row">
+              <select name="guests" required>
+                <option value="">Guests</option>
+                <option>1</option>
+                <option>2</option>
+                <option>3</option>
+                <option>4</option>
+                <option>5+</option>
+              </select>
+              <input type="text" name="occasion" placeholder="Occasion (optional)">
+            </div>
+            <div class="form-row">
+              <textarea name="notes" placeholder="Special requests"></textarea>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center">
+              <button class="btn" type="submit">Request Booking</button>
+              <div style="color:var(--muted);font-size:13px">We will confirm within 24 hours</div>
+            </div>
+          </form>
+        </div>
+
+        <aside style="position:relative">
+          <div style="background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:12px">
+            <h3 style="color:#fff;margin-top:0">Visiting Hours</h3>
+            <div style="color:var(--muted);font-size:14px">Mon-Fri: 11:30 AM – 10:30 PM<br>Sat-Sun: 10:00 AM – 11:00 PM</div>
+            <div style="margin-top:10px"><strong style="color:#fff">Address:</strong> 123 Culinary Ave, Food City</div>
+            <div style="margin-top:8px;color:var(--muted)">Phone: (123) 456-7890</div>
+            <div style="margin-top:12px"><a class="btn" href="#contact">Contact Us</a></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact">
+      <div class="container">
+        <h2 class="section-title">Contact</h2>
+        <p style="color:var(--muted);margin-bottom:18px">Get in touch for private events, partnerships or media requests.</p>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start">
+          <div style="background:var(--card);padding:18px;border-radius:12px">
+            <h3 style="color:#fff;margin-top:0">Get in touch</h3>
+            <p style="color:var(--muted)">Email: hello@deeplight.com<br>Phone: (123) 456-7890</p>
+            <div style="margin-top:12px;">Follow us: <a href="#">@deeplight</a></div>
+          </div>
+
+          <div style="background:var(--card);padding:18px;border-radius:12px">
+            <h3 style="color:#fff;margin-top:0">Location</h3>
+            <!-- Replace the src below with your Google Maps embed link -->
+            <iframe src="https://www.google.com/maps/embed?pb=!1m18!2m12!1m3" width="100%" height="200" style="border:0;border-radius:8px" allowfullscreen loading="lazy"></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container" style="display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-weight:700;color:#fff">Deeplight</div>
+        <div style="color:var(--muted);font-size:13px">© 2025 Deeplight • All rights reserved</div>
+      </div>
+      <div style="color:var(--muted);font-size:13px">Designed & Developed by [Your Name]</div>
+    </div>
+  </footer>
+
+  <script>
+    // -----------------------------
+    // Simple Three.js floating plates background
+    // -----------------------------
+    (function(){
+      const canvas = document.getElementById('heroCanvas');
+      const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true});
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 1000);
+      camera.position.z = 6;
+
+      renderer.setPixelRatio(window.devicePixelRatio);
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      // create floating planes (as simple textured shapes)
+      const group = new THREE.Group();
+      const geo = new THREE.PlaneGeometry(1.6,1);
+      const mat = new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.06,side:THREE.DoubleSide});
+
+      for(let i=0;i<12;i++){
+        const m = new THREE.Mesh(geo, mat.clone());
+        m.position.x = (Math.random()-0.5)*8;
+        m.position.y = (Math.random()-0.5)*4;
+        m.position.z = (Math.random()-0.5)*4;
+        m.rotation.z = Math.random()*Math.PI*2;
+        m.material.opacity = 0.02 + Math.random()*0.06;
+        m.scale.setScalar(0.8 + Math.random()*1.6);
+        group.add(m);
+      }
+      scene.add(group);
+
+      function onResize(){
+        camera.aspect = window.innerWidth/window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      }
+      window.addEventListener('resize', onResize);
+
+      let t=0;
+      function animate(){
+        t+=0.006;
+        group.children.forEach((c,i)=>{
+          c.rotation.z += 0.002 + (i%3)*0.0008;
+          c.position.y += Math.sin(t + i) * 0.0008;
+          c.position.x += Math.cos(t*0.6 + i) * 0.0006;
+        });
+        renderer.render(scene, camera);
+        requestAnimationFrame(animate);
+      }
+      animate();
+    })();
+
+    // -----------------------------
+    // GSAP entrance animations
+    // -----------------------------
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.from('.hero-copy h1', {y:30,opacity:0,duration:1.1,ease:'power3.out'});
+    gsap.from('.hero-copy p', {y:18,opacity:0,duration:1,delay:0.15});
+    gsap.from('.card', {y:20,opacity:0,duration:1,stagger:0.08,delay:0.4});
+
+    gsap.utils.toArray('section').forEach((sec)=>{
+      gsap.from(sec.querySelectorAll('h2, p, .menu-item, .gallery-grid img, .card'),{
+        scrollTrigger:{trigger:sec,start:'top 80%'},
+        y:28,opacity:0,duration:0.9,stagger:0.08
+      });
+    });
+
+    // -----------------------------
+    // Booking form handler (demo)
+    // -----------------------------
+    function handleBooking(e){
+      e.preventDefault();
+      const form = e.target;
+      const data = new FormData(form);
+      // For a live site: POST to your booking API / Zapier / email handler here.
+      // Demo: show success UI
+      form.querySelector('button').innerText = 'Sending...';
+      setTimeout(()=>{
+    
